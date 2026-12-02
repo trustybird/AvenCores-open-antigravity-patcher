@@ -140,7 +140,7 @@ MANAGER_GATE = MultiGate(
     desc="hasValidAuth=true",
 )
 
-# 2.35.1 added a second, client-side gate: the language server matches the
+# 2.35.1+ added a second, client-side gate: the language server matches the
 # protobuf field name "ineligible" in the server response and stops.  Renaming
 # it to the same-length "inexigible" makes the client ignore that refusal.
 # This is the same 10-byte rename used by the community ag-unblock/agfix tools.
@@ -494,7 +494,7 @@ def do_patch_manager(path):
         step(
             "Patch manager client gate",
             True,
-            f"{MANAGER_CLIENT_GATE_DESC} (2.35.1, {client_gate_replaced} occurrences)",
+            f"{MANAGER_CLIENT_GATE_DESC} ({client_gate_replaced} occurrences)",
         )
     print()
     panel_rows = [

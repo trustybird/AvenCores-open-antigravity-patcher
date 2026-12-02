@@ -1,4 +1,4 @@
-"""Unit tests for the Antigravity 2.35.1 client-side gate patch.
+"""Unit tests for the Antigravity 2.35.1+ client-side gate patch.
 
 Run from the source directory:
     python -m unittest test_manager_ineligible -v
