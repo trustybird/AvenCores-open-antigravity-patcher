@@ -112,6 +112,22 @@ CLI_GATE_X64 = Gate(
     offset=9,
     desc="eligibility screen off (x64)",
 )
+# x64 (CLI 1.5.x): решение переехало в handleAuthResult.func1, флаг читается
+# из rcx, и перед проверкой добавлен отдельный nil-тест rcx:
+#   test rax,rax ; jne err_path ; test rcx,rcx ; je eligible
+#   cmp byte[rcx+8],0 ; jne eligible ; call IneligibilityFromResult
+# Повторный test rcx,rcx оставляет ZF=0 (rcx заведомо не nil после je выше),
+# поэтому jne всегда уходит в eligible.
+# Строгая сигнатура: на 1.5.22 ровно одно вхождение. Короткий вариант
+# (test rax,rax ; je ...) матчится внутри самой IneligibilityFromResult,
+# которая лишь форматирует причину отказа и вердикт не принимает.
+CLI_GATE_X64_RCX = Gate(
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84....\x80\x79\x08\x00\x0f\x85....",
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84....\x48\x85\xc9\x90\x0f\x85....",
+    b"\x48\x85\xc9\x90",
+    offset=18,
+    desc="eligibility screen off (x64, rcx)",
+)
 # arm64:
 #   cbnz x1,error ; cbz x0,eligible ; ldrb w1,[x0,#8] ; tbnz w1,#0,eligible
 #   bl failure_builder + spills.
@@ -165,6 +181,7 @@ CLI_GATE_ARM64_W2 = Gate(
 
 CLI_GATE = MultiGate(
     CLI_GATE_X64,
+    CLI_GATE_X64_RCX,
     CLI_GATE_ARM64,
     CLI_GATE_ARM64_W2,
     CLI_GATE_ARM64_W4,
