@@ -121,14 +121,36 @@ CLI_GATE_X64_PADDED = Gate(
     offset=9,
     desc="eligibility screen off (x64, padded helper)",
 )
+# x64 (CLI 1.5.x, 1.6.x): решение переехало в handleAuthResult.func1, флаг читается
+# из rcx, и перед проверкой добавлен отдельный nil-тест rcx:
+#   test rax,rax ; jne err_path ; test rcx,rcx ; je eligible
+#   cmp byte[rcx+8],0 ; jne eligible ; call IneligibilityFromResult
+# Повторный test rcx,rcx оставляет ZF=0 (rcx заведомо не nil после je выше),
+# поэтому jne всегда уходит в eligible.
+# В 1.5.22 после jne стоит выравнивающий nop перед call (mov rax,rcx ; nop ; call),
+# в 1.5.28+ nop отсутствует — хвост допускает оба варианта.
+# Строгая сигнатура: ровно одно вхождение в официальных x64-билдах 1.5.22/1.5.28/1.6.x.
 CLI_GATE_X64_RCX = Gate(
     rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
-    rb"\x80\x79\x08\x00\x0f\x85....\x48\x89\xc8\xe8....",
+    rb"\x80\x79\x08\x00\x0f\x85....\x48\x89\xc8(?:\x90)?\xe8....",
     rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
-    rb"\x48\x85\xc9\x90\x0f\x85....\x48\x89\xc8\xe8....",
+    rb"\x48\x85\xc9\x90\x0f\x85....\x48\x89\xc8(?:\x90)?\xe8....",
     b"\x48\x85\xc9\x90",
     offset=18,
     desc="eligibility screen off (x64, rcx)",
+)
+# x64 (CLI 1.6.x): та же проверка внутри checkConsumerPlanEligibility (смена
+# billing-плана). Хвост после jne другой (mov rdx,[rsp+disp32] вместо mov rax,rcx;
+# call), поэтому это отдельный гейт. Сигнатура заканчивается на этой загрузке,
+# чтобы не пересекаться с CLI_GATE_X64_RCX.
+CLI_GATE_X64_RCX_PLAN = Gate(
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
+    rb"\x80\x79\x08\x00\x0f\x85....\x48\x8b\x94\x24....",
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
+    rb"\x48\x85\xc9\x90\x0f\x85....\x48\x8b\x94\x24....",
+    b"\x48\x85\xc9\x90",
+    offset=18,
+    desc="consumer plan eligibility off (x64)",
 )
 # arm64:
 #   cbnz x1,error ; cbz x0,eligible ; ldrb w1,[x0,#8] ; tbnz w1,#0,eligible
@@ -180,14 +202,33 @@ CLI_GATE_ARM64_W2 = Gate(
     offset=8,
     desc="eligibility screen off (arm64, w2)",
 )
+# arm64 (CLI 1.6.x): такая же проверка внутри checkConsumerPlanEligibility
+# (смена billing-плана), но флаг читается в w3, а вместо вызова хелпера идёт
+# косвенный вызов колбэка:
+#   cbnz x1,err ; cbz x0,eligible ; ldrb w3,[x0,#8] ; tbnz w3,#0,eligible
+#   ldr x26,[sp,#0x170] ; ldr x0,[x26] ; blr x0 ; tbnz w0,#0,...
+# mov w3,#1 заставляет существующий tbnz уходить в eligible (x0=x1=x2=0).
+CLI_GATE_ARM64_W3 = Gate(
+    rb"[\x01\x21\x41\x61\x81\xa1\xc1\xe1]..\xb5[\x00\x20\x40\x60\x80\xa0\xc0\xe0]..\xb4"
+    rb"\x03\x20\x40\x39[\x03\x23\x43\x63\x83\xa3\xc3\xe3].[\x00-\x07]\x37"
+    rb"\xfa\xbb\x40\xf9\x40\x03\x40\xf9\x00\x00\x3f\xd6",
+    rb"[\x01\x21\x41\x61\x81\xa1\xc1\xe1]..\xb5[\x00\x20\x40\x60\x80\xa0\xc0\xe0]..\xb4"
+    rb"\x23\x00\x80\x52[\x03\x23\x43\x63\x83\xa3\xc3\xe3].[\x00-\x07]\x37"
+    rb"\xfa\xbb\x40\xf9\x40\x03\x40\xf9\x00\x00\x3f\xd6",
+    b"\x23\x00\x80\x52",
+    offset=8,
+    desc="consumer plan eligibility off (arm64, w3)",
+)
 
 CLI_GATE = MultiGate(
     CLI_GATE_X64,
     CLI_GATE_X64_PADDED,
     CLI_GATE_X64_RCX,
+    CLI_GATE_X64_RCX_PLAN,
     CLI_GATE_ARM64,
     CLI_GATE_ARM64_W2,
     CLI_GATE_ARM64_W4,
+    CLI_GATE_ARM64_W3,
     desc="eligibility screen off",
 )
 
