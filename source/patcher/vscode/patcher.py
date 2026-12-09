@@ -61,10 +61,35 @@ PART2_RE = re.compile(
 PART2_DONE_RE = re.compile(r"const\s+isChannelChanged\s*=\s*false\s*;")
 PART2_REPLACEMENT = "const isChannelChanged = false;"
 
+# ---------------------------------------------------------------------------
+# PART 1 + PART 2 для РЕФАКТОРЕННОГО бандла (extension.js >= ~1.14.x).
+# В новых сборках Google переименовал минифицированные идентификаторы
+# (outputChannel -> m; isChannelChanged стал локальной переменной rh;
+# lastInstalledUrl удалён), поэтому «старые» якоря выше больше не совпадают.
+# Обе правки здесь — чистые in-place замены выражений, без инъекции кода,
+# поэтому они не зависят от имён webpack-хелперов и переживают рефакторинг.
+#
+# PART 1 (v2): гейт «есть валидный бинарь -> пропустить перекачивание».
+V2_GATE_OLD = "if(!rh&&!ji&&sa&&(Ic?Jb(Ic,ac):ma.valid===!0)){"
+V2_GATE_NEW = "if(sa){"
+# Отличительный маркер уже пропатченного гейта (тело блока "Skipping download").
+V2_GATE_DONE = "if(sa){let oc,tg;m.appendLine(xd!==void 0?"
+
+# PART 2 (v2): флаг смены канала -> false.
+V2_CHANNEL_OLD = "let rh=sa&&Ud&&a&&!Mi&&!g;"
+V2_CHANNEL_NEW = "let rh=!1;"
+
 
 def is_already_patched(content):
-    """True, если обе части патча уже применены к extension.js."""
-    return (PART1_INJECT in content) and ("const isChannelChanged = false;" in content)
+    """True, если патч уже применён — для старого ИЛИ рефакторенного бандла."""
+    if (PART1_INJECT in content) and (PART2_REPLACEMENT in content):
+        return True
+    # v2 считаем пропатченным, только если применены обе правки разом.
+    return (
+        (V2_CHANNEL_NEW in content)
+        and (V2_GATE_DONE in content)
+        and (V2_GATE_OLD not in content)
+    )
 
 
 def _apply_part1(content):
@@ -98,6 +123,32 @@ def _apply_part2(content):
     if not n:
         return content, "not-found"
     return new_content, "applied"
+
+
+def _apply_v2(content):
+    """Патч рефакторенного бандла (>= ~1.14). Статус: 'applied'|'already'|'not-found'.
+
+    Возвращает (new_content, gate_status, channel_status): gate — аналог PART 1
+    (пропуск скачивания при наличии бинаря), channel — аналог PART 2
+    (isChannelChanged -> false).
+    """
+    # PART 1 (v2) — гейт скачивания
+    if V2_GATE_OLD in content:
+        new_content, gate = content.replace(V2_GATE_OLD, V2_GATE_NEW), "applied"
+    elif V2_GATE_DONE in content:
+        new_content, gate = content, "already"
+    else:
+        new_content, gate = content, "not-found"
+
+    # PART 2 (v2) — флаг смены канала
+    if V2_CHANNEL_OLD in new_content:
+        new_content, channel = new_content.replace(V2_CHANNEL_OLD, V2_CHANNEL_NEW), "applied"
+    elif V2_CHANNEL_NEW in new_content:
+        channel = "already"
+    else:
+        channel = "not-found"
+
+    return new_content, gate, channel
 
 
 def _make_backup(path):
@@ -137,8 +188,11 @@ def do_patch_vscode(extension_js_path):
 
     already = is_already_patched(content)
 
+    # Сначала «старый» бандл; если оба якоря не найдены — рефакторенный (>= ~1.14).
     new_content, s1 = _apply_part1(content)
     new_content, s2 = _apply_part2(new_content)
+    if all(s == "not-found" for s in (s1, s2)):
+        new_content, s1, s2 = _apply_v2(content)
 
     statuses = [s1, s2]
     if all(s == "not-found" for s in statuses):
@@ -160,6 +214,8 @@ def do_patch_vscode(extension_js_path):
                 warn(f"Could not read backup for re-patch: {e}")
         new_content, s1 = _apply_part1(new_content)
         new_content, s2 = _apply_part2(new_content)
+        if all(s == "not-found" for s in (s1, s2)):
+            new_content, s1, s2 = _apply_v2(new_content)
 
     changed = new_content != content
     if changed:
