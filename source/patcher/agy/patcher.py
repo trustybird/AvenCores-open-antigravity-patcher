@@ -112,6 +112,24 @@ CLI_GATE_X64 = Gate(
     offset=9,
     desc="eligibility screen off (x64)",
 )
+CLI_GATE_X64_PADDED = Gate(
+    rb"\x48\x85\xc0\x0f\x84....\x80\x78\x08\x00"
+    rb"\x0f\x1f\x40\x00\x0f\x85....\x48\x8b\x48\x50",
+    rb"\x48\x85\xc0\x0f\x84....\x48\x85\xc0\x90"
+    rb"\x0f\x1f\x40\x00\x0f\x85....\x48\x8b\x48\x50",
+    b"\x48\x85\xc0\x90",
+    offset=9,
+    desc="eligibility screen off (x64, padded helper)",
+)
+CLI_GATE_X64_RCX = Gate(
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
+    rb"\x80\x79\x08\x00\x0f\x85....\x48\x89\xc8\xe8....",
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84...."
+    rb"\x48\x85\xc9\x90\x0f\x85....\x48\x89\xc8\xe8....",
+    b"\x48\x85\xc9\x90",
+    offset=18,
+    desc="eligibility screen off (x64, rcx)",
+)
 # arm64:
 #   cbnz x1,error ; cbz x0,eligible ; ldrb w1,[x0,#8] ; tbnz w1,#0,eligible
 #   bl failure_builder + spills.
@@ -165,6 +183,8 @@ CLI_GATE_ARM64_W2 = Gate(
 
 CLI_GATE = MultiGate(
     CLI_GATE_X64,
+    CLI_GATE_X64_PADDED,
+    CLI_GATE_X64_RCX,
     CLI_GATE_ARM64,
     CLI_GATE_ARM64_W2,
     CLI_GATE_ARM64_W4,
