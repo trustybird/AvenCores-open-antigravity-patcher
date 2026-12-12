@@ -93,10 +93,15 @@ class MultiGate:
 # cmp byte[rax+8],0 ; je short  ->  mov byte[rax+8],1 ; nop*2 (x64)
 # ldrb w3,[x0,#8] ; tbz w3,#0,skip  ->  mov w3,#1 ; strb w3,[x0,#8] (arm64)
 # (hasValidAuth=true)
-# (wildcarded/re.S displacements)
+# Antigravity 2.40 emits the x64 token load as a disp32 form instead of the old
+# disp8 form, so the signature is pinned to the 2.40 encoding:
+#   80 78 08 00                 cmp  byte [rax+8],0
+#   74 2d                       je   short skip        (disp8 wildcarded)
+#   48 8b 94 24 90 00 00 00     mov  rdx,[rsp+0x90]    (disp32 load)
+#   48 89 50 60                 mov  [rax+0x60],rdx
 MANAGER_GATE_X64 = Gate(
-    rb"\x80\x78\x08\x00\x74.\x48\x8b.\x24.\x48\x89.\x60",
-    rb"\xc6\x40\x08\x01\x90\x90\x48\x8b.\x24.\x48\x89.\x60",
+    rb"\x80\x78\x08\x00\x74.\x48\x8b\x94\x24\x90\x00\x00\x00\x48\x89\x50\x60",
+    rb"\xc6\x40\x08\x01\x90\x90\x48\x8b\x94\x24\x90\x00\x00\x00\x48\x89\x50\x60",
     b"\xc6\x40\x08\x01\x90\x90",
     offset=0,
     desc="hasValidAuth=true (x64)",
