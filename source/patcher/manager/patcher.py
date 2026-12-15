@@ -94,9 +94,12 @@ class MultiGate:
 # ldrb w3,[x0,#8] ; tbz w3,#0,skip  ->  mov w3,#1 ; strb w3,[x0,#8] (arm64)
 # (hasValidAuth=true)
 # (wildcarded/re.S displacements)
+# Since Antigravity 2.40 the x64 token load uses a disp32 stack slot
+# (0x90 in 2.40.0, 0x88 in 2.41.1) instead of the disp8 one, so both encodings are accepted.
+_X64_TOKEN_LOAD = rb"(?:\x48\x8b.\x24.|\x48\x8b[\x84\x8c\x94\x9c\xa4\xac\xb4\xbc]\x24....)"
 MANAGER_GATE_X64 = Gate(
-    rb"\x80\x78\x08\x00\x74.\x48\x8b.\x24.\x48\x89.\x60",
-    rb"\xc6\x40\x08\x01\x90\x90\x48\x8b.\x24.\x48\x89.\x60",
+    rb"\x80\x78\x08\x00\x74." + _X64_TOKEN_LOAD + rb"\x48\x89.\x60",
+    rb"\xc6\x40\x08\x01\x90\x90" + _X64_TOKEN_LOAD + rb"\x48\x89.\x60",
     b"\xc6\x40\x08\x01\x90\x90",
     offset=0,
     desc="hasValidAuth=true (x64)",
@@ -116,7 +119,26 @@ MANAGER_GATE_ARM64 = Gate(
     desc="hasValidAuth=true (arm64)",
 )
 
-MANAGER_GATE = MultiGate(MANAGER_GATE_X64, MANAGER_GATE_ARM64, desc="hasValidAuth=true")
+# Antigravity 2.41+ compiles the same validator with the AuthResult in x3 and the
+# flag in w4, followed by the token copy into the result:
+#   ldrb w4,[x3,#8] ; tbz w4,#0,skip  ->  mov w4,#1 ; strb w4,[x3,#8]
+#   ldp x4,x5,[sp,#imm] ; stp x4,x5,[x3,#0x60]   (token copy, anchors the site)
+_ARM64_TBZ_W4_BIT0 = rb"[\x04\x24\x44\x64\x84\xa4\xc4\xe4]..\x36"
+_ARM64_TOKEN_COPY_W4 = rb"(?:....){1,2}\x64\x14\x06\xa9"
+MANAGER_GATE_ARM64_W4 = Gate(
+    rb"\x64\x20\x40\x39" + _ARM64_TBZ_W4_BIT0 + _ARM64_TOKEN_COPY_W4,
+    rb"\x24\x00\x80\x52\x64\x20\x00\x39" + _ARM64_TOKEN_COPY_W4,
+    b"\x24\x00\x80\x52\x64\x20\x00\x39",
+    offset=0,
+    desc="hasValidAuth=true (arm64, w4)",
+)
+
+MANAGER_GATE = MultiGate(
+    MANAGER_GATE_X64,
+    MANAGER_GATE_ARM64,
+    MANAGER_GATE_ARM64_W4,
+    desc="hasValidAuth=true",
+)
 
 
 from patcher.manager.discovery import find_asar_relative_to_manager, read_package_json_from_asar
