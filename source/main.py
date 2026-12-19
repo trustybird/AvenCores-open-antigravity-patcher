@@ -54,5 +54,5 @@ if __name__ == "__main__":
         sys.exit(1)
     except Exception as e:
         print(f"\n  [!] Unexpected error: {e}")
-        print("  [i] Please report it: https://github.com/AvenCores/open-antigravity-unlock/issues")
+        print("  [i] Please report it: https://github.com/trustybird/AvenCores-open-antigravity-patcher/issues")
         sys.exit(1)

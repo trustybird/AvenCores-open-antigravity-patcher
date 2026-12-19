@@ -15,16 +15,16 @@
 
 # 🔑 Open AG Patcher
 <p align="center">
-  <a href="https://github.com/AvenCores/open-antigravity-patcher"><img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher"><img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0 License"></a>
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/releases/latest"><img src="https://img.shields.io/github/v/release/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="Latest release"></a>
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/stargazers"><img src="https://img.shields.io/github/stars/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/github/forks/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="GitHub forks">
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/watchers">
-  <img src="https://img.shields.io/github/watchers/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="GitHub Watchers"></a>
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/releases"><img src="https://img.shields.io/github/downloads/AvenCores/open-antigravity-patcher/total?style=for-the-badge" alt="Downloads"></a>
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/pulls"><img src="https://img.shields.io/github/issues-pr/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="GitHub pull requests"></a>
-  <a href="https://github.com/AvenCores/open-antigravity-patcher/issues"><img src="https://img.shields.io/github/issues/AvenCores/open-antigravity-patcher?style=for-the-badge" alt="GitHub issues"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/releases/latest"><img src="https://img.shields.io/github/v/release/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="Latest release"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/stargazers"><img src="https://img.shields.io/github/stars/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/github/forks/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="GitHub forks">
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/watchers">
+  <img src="https://img.shields.io/github/watchers/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="GitHub Watchers"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/releases"><img src="https://img.shields.io/github/downloads/trustybird/AvenCores-open-antigravity-patcher/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/pulls"><img src="https://img.shields.io/github/issues-pr/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="GitHub pull requests"></a>
+  <a href="https://github.com/trustybird/AvenCores-open-antigravity-patcher/issues"><img src="https://img.shields.io/github/issues/trustybird/AvenCores-open-antigravity-patcher?style=for-the-badge" alt="GitHub issues"></a>
 </p>
 
 Опенсорс патчер для Antigravity 2.0, Antigravity IDE, Antigravity CLI и расширения Google Antigravity для VS Code: снимает регионные ограничения без VPN и смены региона аккаунта Google. Опенсурс аналог утилиты [Antigravity IDE в России без VPN и смены региона аккаунта Google](https://github.com/confeden/Antigravity).
@@ -328,6 +328,7 @@ Trajectory ID: d3ee4302-4213-40f9-9ac5-42e83e38a5ce
 - **Проверка обновлений** — автоматическая проверка новых версий при запуске и ручная проверка через меню (TOOLS → `9`).
 - **Патч Antigravity CLI** — снятие экрана «Eligibility Check» и обход проверки eligibility в Go-бинаре `agy`/`agy.exe` на уровне машинного кода по байтовой сигнатуре для архитектур x86-64 и ARM64 (с резервной копией и откатом).
 - **Патч Antigravity Manager (`language_server`)** — снятие проверки авторизации (`hasValidAuth=true`) в скомпилированном бинарнике бэкенда по байтовой сигнатуре для архитектур x86-64 и ARM64. Для Antigravity 2.35.1+ дополнительно снимается клиентский гейт `ineligible -> inexigible` (равная длина 10 байт) — обе правки применяются пунктом `PATCH → 2` и откатываются пунктом `RESTORE → 6` (с резервной копией и откатом).
+- **Актуальные версии (декабрь 2026):** поддержаны Antigravity 2.42.0 (`language_server` arm64/x64), Antigravity CLI 1.6.1 (все 8 официальных сборок) и расширение Google Antigravity для VS Code 1.14.0.
 - **Патч расширения Google Antigravity для VS Code** — инъекция guard'а от повторного скачивания бинаря в `extension.js` расширения `google.google-antigravity` + отключение проверки смены release-канала (`isChannelChanged -> false`), чтобы уже скачанный/пропатченный бинарь не перезаписывался. Дополнительно патчит скачанный бинарь `~/.gemini/bin/antigravity` agy-патчем.
 - Поддержка Linux: поиск по `/usr/share/antigravity-ide`, определение версии через `dpkg`, `rpm` и `package.json`.
 - Поддержка macOS: поиск `.app`-бандла в `/Applications` и `~/Applications`, ad-hoc переподпись после изменения `main.js`.
@@ -491,6 +492,11 @@ Antigravity Manager (`language_server` или `language_server.exe`) — бэк�
 
 `PATCH → 2` применяет оба гейта; `RESTORE → 6` восстанавливает оригинал из `.agybak`. Если бинарник уже частично пропатчен, патчер дозаполняет недостающий гейт, а существующий чистый бэкап не перезаписывает.
 
+#### Antigravity 2.40+ (проверено на 2.42.0)
+
+Начиная с 2.40 в x64-сборке `language_server.exe` загрузка токена после проверки флага стала использовать disp32-смещение (`mov rdx,[rsp+0x90]` в 2.40.0, `0x88` в 2.42.0) — патчер принимает оба варианта. В ARM64-сборке 2.41.1+ проверка собирается с флагом в `w4` и результатом в `x3` (`ldrb w4,[x3,#8] ; tbz w4,#0,...` + копирование токена `stp ..., [x3,#0x60]`) — для неё добавлен отдельный гейт `hasValidAuth=true (arm64, w4)`. Проверено на `language_server` 2.42.0 для macOS arm64 и Windows x64.
+
+
 ### Патч для Antigravity CLI (agy)
 
 Antigravity CLI — отдельный Go-бинарь (`agy.exe` на Windows, `agy` на Linux/macOS), который показывает косметический экран «Eligibility Check» и формирует ошибку «Account ineligible» по ответу сервера. Поскольку это скомпилированный бинарь (не JS), патчинг выполняется **на уровне машинного кода** по уникальной байтовой сигнатуре под две архитектуры через `MultiGate`: **x86-64** (Windows / Linux x64 / Intel Mac) и **ARM64** (Windows ARM64 / Linux arm64 / Apple Silicon macOS).
@@ -520,6 +526,10 @@ Antigravity CLI — отдельный Go-бинарь (`agy.exe` на Windows, 
    bl   failure_builder      ; xx xx xx 97     <-- BAD: построение ошибки
    ```
 2. Патчер заменяет загрузку флага `ldrb w1,[x0,#8]` на `mov w1,#1` (`21 00 80 52`), поэтому существующий `tbnz` всегда выбирает ветку «eligible». `MultiGate` автоматически выбирает x64- или arm64-сигнатуру. Единый строгий ARM64-гейт покрывает оба известных хвоста: классический (`x0`/`x1`/`x2` → `[sp,#0x90]`/`[sp,#0x60]`/`[sp,#0x80]`) и из сборки macOS (`x0`/`x1`/`x2`/`x3` → `[sp,#0x98]`/`[sp,#0x60]`/`[sp,#0x88]`/`[sp,#0x58]`). Начиная с CLI 1.2.7 проверка перекомпилирована без внешнего `cbnz` (`cbz x0` → `ldrb w4,[x0,#8]` → `tbnz w4,#0` → `ldp x4,x5,[x0,#0x48]`) — её покрывает отдельный гейт `eligibility screen off (arm64, w4)` с фиксом `mov w4,#1` (`24 00 80 52`). Плюс в функции экрана есть инлайн-проверка (`cbnz x1` → `cbz x0` → `ldrb w2,[x0,#8]` → `tbnz w2,#0` → `bl`) — её покрывает гейт `eligibility screen off (arm64, w2)` с фиксом `mov w2,#1` (`22 00 80 52`); без него экран `Eligibility check failed:` выживает даже с пропатченным w4. `MultiGate` собирает совпадения **всех** суб-гейтов (`resolve_all`) — в 1.2.7 патчатся оба сайта. Совместимость со свежими билдами автоматически проверяется тестом `test-agy/test_cli_releases.py`, который скачивает все архивы последнего релиза.
+
+Начиная с CLI 1.5.x на x64 проверка переехала в `handleAuthResult.func1`: перед `cmp byte[rcx+8],0` появился nil-тест `rcx`, а после `jne` идёт `mov rax,rcx ; call IneligibilityFromResult` (в 1.5.22 — с выравнивающим `nop`). Это покрывает отдельный гейт `eligibility screen off (x64, rcx)`; также патчится helper с выравнивающим NOP (`eligibility screen off (x64, padded helper)`). В CLI 1.6.x добавился отдельный клиентский гейт смены billing-плана `checkConsumerPlanEligibility`: на ARM64 он читает флаг `w3` (`ldrb w3,[x0,#8]` … `blr x0`), на x64 использует ту же RCX-проверку с хвостом `mov rdx,[rsp+disp32]`. Для него добавлены гейты `consumer plan eligibility off (arm64, w3)` и `consumer plan eligibility off (x64)`.
+
+CLI 1.6.1 проверен на всех 8 официальных сборках (Linux / macOS / Windows × x64 / arm64): `unpatched → patched → restore → unpatched`.
 
 #### Общие шаги
 3. Перед записью создаётся резервная копия `agy.exe.agybak` (или `agy.agybak` на POSIX). Если существующий бэкап устарел (приложение автообновилось), он автоматически обновляется — stale-копии не хранятся.
