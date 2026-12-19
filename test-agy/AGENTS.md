@@ -49,6 +49,11 @@ python -m unittest discover -s test-agy -v
     экрана): `cbnz x1; cbz x0; ldrb w2,[x0,#8]; tbnz w2,#0; bl`, фикс `22 00 80 52`.
   - `CLI_GATE_ARM64_W4` — CLI 1.2.7+, проверка внутри хелпера: `cbz x0; ldrb w4,...`
     + `ldp x4,x5,[x0,#0x48]`, фикс `24 00 80 52`.
+  - `CLI_GATE_X64_PADDED` — CLI 1.5.x, helper с выравнивающим NOP после `cmp`.
+  - `CLI_GATE_X64_RCX` — CLI 1.5.22–1.6.x, вердикт в `handleAuthResult.func1`
+    (`test rcx,rcx ; cmp [rcx+8],0 ; jne`), хвост с необязательным `nop` перед `call`.
+  - `CLI_GATE_X64_RCX_PLAN` и `CLI_GATE_ARM64_W3` — CLI 1.6.x, отдельный
+    `checkConsumerPlanEligibility` (x64 — RCX-форма, arm64 — флаг `w3`).
 
 ## 4. Тест упал с `signature not found` — что делать
 
@@ -69,7 +74,7 @@ python -m unittest discover -s test-agy -v
    бинаре той же платформы (linux/mac/windows arm64), 0 в `patched`-форме, нет
    совпадений в чужих архитектурах.
 6. Добавь новый `Gate` + зарегистрируй в `MultiGate`, обнови раздел про CLI-гейт
-   в `README.md`, прогони `test-agy` по **всем 6 билдам** с `AGY_TEST_CACHE`.
+   в `README.md`, прогони `test-agy` по **всем официальным билдам** с `AGY_TEST_CACHE`.
 
 ## 5. Ловушки (проверено на практике)
 
